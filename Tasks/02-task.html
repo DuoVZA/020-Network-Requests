@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task 02</title>
+</head>
+
+<body>
+    <form id="postForm">
+        <label>Title:<br>
+            <input type="text" id="title">
+        </label>
+        <br><br>
+
+        <label>Body:<br>
+            <input type="text" id="body">
+        </label>
+        <br><br>
+
+        <button type="submit">Update</button>
+    </form>
+
+    <div id="output"></div>
+
+    <script>
+        /*
+        Задание:
+        Напишите сценарий, который будет обновлять сущность post со свойствами
+        id: 1,
+        title: 'foo',
+        body: 'bar',
+        userId: 1,
+
+        Создайте форму с полем ввода для значения свойства title и полем ввода для значения свойства body
+
+        Значения для свойств title и body получите от пользователя
+        Значения id и userId должны остаться равными 1 и выводить их в форме не нужно.
+        При загрузке сценария заполните форму данными получеными при обработке GET запроса на https://jsonplaceholder.typicode.com/posts/1
+
+        адрес для отправки запроса
+        https://jsonplaceholder.typicode.com/posts/1
+
+        для обновления сущности воспользуйтесь PUT запросом https://jsonplaceholder.typicode.com/posts/1. Обработайте ответ
+        и выведите информацию о ошибке или об успешно завершенной операции.
+        */
+
+        const url = "https://jsonplaceholder.typicode.com/posts/1";
+
+        const titleInput = document.querySelector("#title");
+        const bodyInput = document.querySelector("#body");
+        const output = document.querySelector("#output");
+        const form = document.querySelector("#postForm");
+
+        // Завантаження даних (GET)
+        fetch(url)
+            .then(res => res.json())
+            .then(data => {
+                titleInput.value = data.title;
+                bodyInput.value = data.body;
+            })
+            .catch(err => output.innerHTML = "Error loading post: " + err);
+
+        // Відправка PUT
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const updatedPost = {
+                id: 1,
+                userId: 1,
+                title: titleInput.value,
+                body: bodyInput.value
+            };
+
+            fetch(url, {
+                method: "PUT",
+                headers: {
+                    "Content-type": "application/json; charset=UTF-8"
+                },
+                body: JSON.stringify(updatedPost)
+            })
+                .then(res => res.json())
+                .then(data => {
+                    output.innerHTML = "✔ Успішно оновлено!<br><br>" +
+                        "id: " + data.id + "<br>" +
+                        "title: " + data.title + "<br>" +
+                        "body: " + data.body + "<br>" +
+                        "userId: " + data.userId;
+                })
+                .catch(err => output.innerHTML = "❌ Помилка: " + err);
+        });
+    </script>
+</body>
+
+</html>
